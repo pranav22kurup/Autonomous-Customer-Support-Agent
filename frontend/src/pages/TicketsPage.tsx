@@ -77,38 +77,38 @@ export const TicketsPage: React.FC = () => {
         <table className="w-full text-sm text-left">
           <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 border-b border-slate-200">
             <tr>
-              <th className="px-4 py-3">Ticket ID</th>
-              <th className="px-4 py-3">Customer</th>
-              <th className="px-4 py-3">Order</th>
-              <th className="px-4 py-3">Subject</th>
-              <th className="px-4 py-3">Priority</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Created</th>
+              <th className="px-3 py-2.5">Ticket</th>
+              <th className="px-3 py-2.5">Customer</th>
+              <th className="px-3 py-2.5">Order</th>
+              <th className="px-3 py-2.5">Subject</th>
+              <th className="px-3 py-2.5">Priority</th>
+              <th className="px-3 py-2.5">Status</th>
+              <th className="px-3 py-2.5">Created</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {loading && !tickets ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={7} className="px-3 py-8 text-center text-slate-500">
                   Loading tickets...
                 </td>
               </tr>
             ) : tickets && tickets.length > 0 ? (
               tickets.map((t) => (
                 <tr key={t.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">
+                  <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap">
                     <Link to={`/tickets/${t.id}`} className="text-indigo-600 font-semibold hover:underline">
                       {t.ticket_number}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <div className="font-medium text-slate-900">{t.customer_name || "—"}</div>
-                    <div className="text-xs text-slate-500">{t.customer_email || ""}</div>
+                  <td className="px-3 py-2.5 max-w-[160px]">
+                    <div className="font-medium text-slate-900 truncate">{t.customer_name || "—"}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{t.customer_email || ""}</div>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">
+                  <td className="px-3 py-2.5 font-mono text-xs text-slate-600 whitespace-nowrap">
                     {t.order_number || "—"}
                   </td>
-                  <td className="px-4 py-3 max-w-xs">
+                  <td className="px-3 py-2.5 max-w-[220px]">
                     <Link to={`/tickets/${t.id}`} className="font-medium text-slate-900 hover:text-indigo-600 flex items-center gap-1.5">
                       <span className="truncate">{t.subject}</span>
                       {t.security_flag && (
@@ -116,20 +116,25 @@ export const TicketsPage: React.FC = () => {
                       )}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
+                  <td className="px-3 py-2.5 whitespace-nowrap">
                     <StatusBadge value={t.priority} />
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
+                  <td className="px-3 py-2.5 whitespace-nowrap">
                     <StatusBadge value={t.status} />
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap tabular-nums">
-                    {new Date(t.created_at).toLocaleString()}
+                  <td className="px-3 py-2.5 text-[11px] text-slate-500 whitespace-nowrap tabular-nums">
+                    {new Date(t.created_at).toLocaleString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={7} className="px-3 py-8 text-center text-slate-500">
                   No tickets match the current filter.
                 </td>
               </tr>

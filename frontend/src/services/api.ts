@@ -18,6 +18,16 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
 const TOKEN_STORAGE_KEY = "supportops_jwt_session";
 
 let cachedSession: AuthSession | null = null;
+let inFlightSession: Promise<AuthSession> | null = null;
+
+function clearStoredSession(): void {
+  cachedSession = null;
+  try {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function loadStoredSession(): AuthSession | null {
   try {
@@ -34,28 +44,42 @@ function loadStoredSession(): AuthSession | null {
   }
 }
 
-export async function ensureReviewerSession(): Promise<AuthSession> {
-  if (cachedSession && cachedSession.role === "reviewer") return cachedSession;
-  const stored = loadStoredSession();
-  if (stored && stored.role === "reviewer") {
-    cachedSession = stored;
-    return stored;
+export async function ensureReviewerSession(forceRefresh = false): Promise<AuthSession> {
+  if (forceRefresh) {
+    clearStoredSession();
   }
-  const resp = await fetch(`${API_BASE}/api/auth/token`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ role: "reviewer" }),
-  });
-  if (!resp.ok) {
-    throw new Error(`Failed to authenticate reviewer session (${resp.status})`);
+  if (!forceRefresh && cachedSession && cachedSession.role === "reviewer") {
+    return cachedSession;
   }
-  const session = (await resp.json()) as AuthSession;
-  cachedSession = session;
-  localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(session));
-  return session;
+  if (!forceRefresh) {
+    const stored = loadStoredSession();
+    if (stored && stored.role === "reviewer") {
+      cachedSession = stored;
+      return stored;
+    }
+  }
+  if (!inFlightSession) {
+    inFlightSession = (async () => {
+      const resp = await fetch(`${API_BASE}/api/auth/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: "reviewer" }),
+      });
+      if (!resp.ok) {
+        throw new Error(`Failed to authenticate reviewer session (${resp.status})`);
+      }
+      const session = (await resp.json()) as AuthSession;
+      cachedSession = session;
+      localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(session));
+      return session;
+    })().finally(() => {
+      inFlightSession = null;
+    });
+  }
+  return inFlightSession;
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
   const session = await ensureReviewerSession();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -63,6 +87,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     ...(init.headers as Record<string, string> | undefined),
   };
   const resp = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  // If backend secret rotated or token expired server-side, refresh token once and retry cleanly
+  if (resp.status === 401 && !retried) {
+    await ensureReviewerSession(true);
+    return request<T>(path, init, true);
+  }
   if (!resp.ok) {
     let message = `Request failed (${resp.status})`;
     try {
