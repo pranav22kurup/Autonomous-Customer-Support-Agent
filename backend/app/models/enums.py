@@ -1,0 +1,107 @@
+from enum import Enum
+
+
+class OrderStatus(str, Enum):
+    PENDING = "PENDING"
+    PROCESSING = "PROCESSING"
+    PARTIALLY_SHIPPED = "PARTIALLY_SHIPPED"
+    SHIPPED = "SHIPPED"
+    DELIVERED = "DELIVERED"
+    CANCELLED = "CANCELLED"
+    RETURNED = "RETURNED"
+
+
+class ShipmentStatus(str, Enum):
+    PENDING = "PENDING"
+    LABEL_CREATED = "LABEL_CREATED"
+    IN_TRANSIT = "IN_TRANSIT"
+    OUT_FOR_DELIVERY = "OUT_FOR_DELIVERY"
+    DELAYED = "DELAYED"
+    DELIVERED = "DELIVERED"
+    CANCELLED = "CANCELLED"
+
+
+class PaymentStatus(str, Enum):
+    PENDING = "PENDING"
+    PAID = "PAID"
+    FAILED = "FAILED"
+    VOIDED = "VOIDED"
+    REFUNDED = "REFUNDED"
+
+
+class RefundStatus(str, Enum):
+    PENDING = "PENDING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    REJECTED = "REJECTED"
+
+
+class ReplacementStatus(str, Enum):
+    REQUESTED = "REQUESTED"
+    PROCESSING = "PROCESSING"
+    SHIPPED = "SHIPPED"
+    CANCELLED = "CANCELLED"
+
+
+class TicketStatus(str, Enum):
+    OPEN = "OPEN"
+    IN_PROGRESS = "IN_PROGRESS"
+    WAITING_FOR_APPROVAL = "WAITING_FOR_APPROVAL"
+    RESOLVED = "RESOLVED"
+    ESCALATED = "ESCALATED"
+
+
+class TicketPriority(str, Enum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    URGENT = "URGENT"
+
+
+class SenderType(str, Enum):
+    CUSTOMER = "CUSTOMER"
+    AGENT = "AGENT"
+    HUMAN_AGENT = "HUMAN_AGENT"
+    SYSTEM = "SYSTEM"
+
+
+class AgentRunStatus(str, Enum):
+    RUNNING = "RUNNING"
+    PAUSED_FOR_APPROVAL = "PAUSED_FOR_APPROVAL"
+    COMPLETED = "COMPLETED"
+    ESCALATED = "ESCALATED"
+    FAILED = "FAILED"
+    MAX_STEPS_REACHED = "MAX_STEPS_REACHED"
+
+
+class AgentActionType(str, Enum):
+    LLM_CALL = "LLM_CALL"
+    TOOL_CALL = "TOOL_CALL"
+    POLICY_CHECK = "POLICY_CHECK"
+    APPROVAL_WAIT = "APPROVAL_WAIT"
+    APPROVAL_RESUME = "APPROVAL_RESUME"
+    SECURITY_EVENT = "SECURITY_EVENT"
+    RETRY = "RETRY"
+    ERROR = "ERROR"
+    FINALIZE = "FINALIZE"
+
+
+class ExecutionStatus(str, Enum):
+    SUCCESS = "SUCCESS"
+    FAILED = "FAILED"
+    REJECTED = "REJECTED"
+    PAUSED = "PAUSED"
+    WARNING = "WARNING"
+
+
+class ApprovalActionType(str, Enum):
+    REFUND = "REFUND"
+    REPLACEMENT = "REPLACEMENT"
+
+
+class ApprovalStatus(str, Enum):
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    EDITED_APPROVED = "EDITED_APPROVED"
+    REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
